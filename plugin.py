@@ -94,9 +94,8 @@ except:
     except:
         pass
 
-PLUGIN_VERSION = 202621110
+__version__ = "dev"
 SOURCE = "Sail_Instrument"
-MIN_AVNAV_VERSION = 20261102
 KNOTS = 1.94384  # knots per m/s
 MPS = 1 / KNOTS
 POLAR_FILE = "polar_file"
@@ -418,7 +417,7 @@ class Plugin(object):
     def pluginInfo(cls):
         return {
             "description": "sail instrument calculating and displaying, true/apparent wind, tide, laylines, ...",
-            "version": PLUGIN_VERSION,
+            "version": __version__,
             "config": CONFIG,
             "data": [
                 {
@@ -439,13 +438,9 @@ class Plugin(object):
 
     def __init__(self, api):
         self.api = api
-        assert MIN_AVNAV_VERSION <= self.api.getAvNavVersion(), (
-            "incompatible AvNav version"
-        )
         self.api.registerEditableParameters(CONFIG, self.changeParam)
         # self.api.registerRestart(self.stop)
         self.api.registerRequestHandler(self.handleApiRequest)
-        self.history = []
         self.saveAllConfig()
         log(self.api.getBaseUrl())
 
@@ -467,8 +462,8 @@ class Plugin(object):
             return
         if "TME" not in data:
             return
-        now = data.TME
-        if self.history and now - self.history[-1]["TME"] < interval:
+        time = data.TME
+        if self.history and time - self.history[-1]["TME"] < interval:
             return
         data = {
             k: float(f"{v:.7g}") if v < 1e6 else float(v)
@@ -476,7 +471,7 @@ class Plugin(object):
             if isinstance(v, (int, float))
         }
         self.history.append(data)
-        tmin = now - maxage
+        tmin = time - maxage
         while self.history and self.history[0]["TME"] < tmin:
             self.history.pop(0)
 
@@ -637,6 +632,7 @@ class Plugin(object):
         self.api.setStatus("STARTED", "starting")
         d = CourseData()
         nmea_filter = NMEAfilter(self.config[NMEA_FILTER])
+        self.history = []
         while not self.api.shouldStopMainThread():
             self.msgs = []
             data = {k: self.readValue(p) for k, p in INPUT_FIELDS.items()}

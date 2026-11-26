@@ -268,7 +268,7 @@ export default async (api) => {
     }
 
     history = hist;
-    log("history", history.length);
+    // log("history", history.length);
   }
 
   const HistoryPlotWidget = {
