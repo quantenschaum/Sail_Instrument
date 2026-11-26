@@ -1,84 +1,70 @@
-import {
-  clamp,
-  degrees,
-  fixed,
-  log,
-  radians,
-  to180,
-  to360,
-} from "./lib/utils.mjs";
+import { log } from "./lib/utils.mjs";
 import { omniwidget } from "./lib/omniwidget.mjs";
-import { formatFloat, formatFloatStr, formatHHMM } from "./lib/formatter.mjs";
-import { createHistoryStore } from "./lib/history.mjs";
-import { calcIntersections } from "./lib/laylines.mjs";
-import { animate } from "./lib/inertia.mjs";
-import { drawWindWidget, knots } from "./lib/windDrawing.mjs";
-import { createLaylineWidget } from "./lib/laylineWidget.mjs";
-import { createHistoryPlotWidget } from "./lib/historyPlotWidget.mjs";
-import { createSailInstrumentWidget } from "./lib/sailInstrumentWidget.mjs";
-import { createSailInstrumentOverlayWidget } from "./lib/sailInstrumentOverlayWidget.mjs";
-import { createLayLinesOverlayWidget } from "./lib/layLinesOverlayWidget.mjs";
-import { createFuelGaugeWidget } from "./lib/fuelGaugeWidget.mjs";
-import { createLinearCompassWidget } from "./lib/linearCompassWidget.mjs";
-import { createRoundCompassWidget } from "./lib/roundCompassWidget.mjs";
-import { createRoundCompass2Widget } from "./lib/roundCompass2Widget.mjs";
-import { createSVGCompassWidget } from "./lib/svgCompassWidget.mjs";
+import { formatFloat, formatFloatStr } from "./lib/formatter.mjs";
+import { historyStore } from "./lib/history.mjs";
+import { laylineWidget } from "./lib/laylineWidget.mjs";
+import { historyPlotWidget } from "./lib/historyPlotWidget.mjs";
+import { sailInstrumentWidget } from "./lib/sailInstrumentWidget.mjs";
+import { sailInstrumentOverlayWidget } from "./lib/sailInstrumentOverlayWidget.mjs";
+import { layLinesOverlayWidget } from "./lib/layLinesOverlayWidget.mjs";
+import { fuelGaugeWidget } from "./lib/fuelGaugeWidget.mjs";
+import { linearCompassWidget } from "./lib/linearCompassWidget.mjs";
+import { roundCompassWidget } from "./lib/roundCompassWidget.mjs";
+import { roundCompass2Widget } from "./lib/roundCompass2Widget.mjs";
+import { svgCompassWidget } from "./lib/svgCompassWidget.mjs";
 
 export default async (api) => {
   log("start", api, api.getAvNavVersion());
 
-  const LatLon = api.LatLon();
-  const base = api.getBaseUrl();
-
   const { widget: LaylineWidget, parameters: LaylineWidgetParameters } =
-    createLaylineWidget({ api, LatLon, calcIntersections, to180, formatHHMM });
+    laylineWidget(api);
   api.registerWidget(LaylineWidget, LaylineWidgetParameters);
 
-  const historyStore = createHistoryStore(base, log);
+  const historyData = historyStore(api);
   const { widget: HistoryPlotWidget, parameters: HistoryPlotWidgetParameters } =
-    createHistoryPlotWidget({ historyStore, clamp, to180, to360, knots });
+    historyPlotWidget(historyData);
   api.registerWidget(HistoryPlotWidget, HistoryPlotWidgetParameters);
 
   const {
     widget: SailInstrumentWidget,
     parameters: SailInstrumentWidgetParameters,
-  } = createSailInstrumentWidget({ drawWindWidget });
+  } = sailInstrumentWidget();
   api.registerWidget(SailInstrumentWidget, SailInstrumentWidgetParameters);
 
   const {
     widget: SailInstrumentOverlay,
     parameters: SailInstrumentOverlayParameters,
-  } = createSailInstrumentOverlayWidget({ drawWindWidget, degrees });
+  } = sailInstrumentOverlayWidget();
   api.registerWidget(SailInstrumentOverlay, SailInstrumentOverlayParameters);
 
   const { widget: LayLines_Overlay, parameters: LayLines_OverlayParameter } =
-    createLayLinesOverlayWidget({ LatLon });
+    layLinesOverlayWidget(api);
   api.registerWidget(LayLines_Overlay, LayLines_OverlayParameter);
 
   const { widget: FuelGaugeWidget, parameters: FuelGaugeWidgetParameters } =
-    createFuelGaugeWidget({ fixed });
+    fuelGaugeWidget();
   api.registerWidget(FuelGaugeWidget, FuelGaugeWidgetParameters);
 
   const {
     widget: LinearCompassWidget,
     parameters: LinearCompassWidgetParameters,
-  } = createLinearCompassWidget({ animate, to360, fixed });
+  } = linearCompassWidget();
   api.registerWidget(LinearCompassWidget, LinearCompassWidgetParameters);
 
   const {
     widget: RoundCompassWidget,
     parameters: RoundCompassWidgetParameters,
-  } = createRoundCompassWidget({ animate, radians, fixed });
+  } = roundCompassWidget();
   api.registerWidget(RoundCompassWidget, RoundCompassWidgetParameters);
 
   const {
     widget: RoundCompass2Widget,
     parameters: RoundCompass2WidgetParameters,
-  } = createRoundCompass2Widget({ animate, radians, fixed });
+  } = roundCompass2Widget();
   api.registerWidget(RoundCompass2Widget, RoundCompass2WidgetParameters);
 
   const { widget: SVGCompass, parameters: SVGCompassParameters } =
-    createSVGCompassWidget({ fixed, to180 });
+    svgCompassWidget();
   api.registerWidget(SVGCompass, SVGCompassParameters);
 
   api.registerFormatter("0floatstr", formatFloatStr);
