@@ -37,4 +37,5 @@ export default async (api) => {
     const { widget, parameters } = factory();
     api.registerWidget(widget, parameters);
   }
+  log("widgets registered");
 };
