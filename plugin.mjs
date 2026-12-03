@@ -5,13 +5,13 @@ import { historyStore } from "./lib/history.mjs";
 import { laylineWidget } from "./lib/laylineWidget.mjs";
 import { historyPlotWidget } from "./lib/historyPlotWidget.mjs";
 import { sailInstrumentWidget } from "./lib/sailInstrumentWidget.mjs";
-import { sailInstrumentOverlayWidget } from "./lib/sailInstrumentOverlayWidget.mjs";
-import { layLinesOverlayWidget } from "./lib/layLinesOverlayWidget.mjs";
+import { sailInstrumentOverlay } from "./lib/sailInstrumentOverlay.mjs";
 import { fuelGaugeWidget } from "./lib/fuelGaugeWidget.mjs";
 import { linearCompassWidget } from "./lib/linearCompassWidget.mjs";
 import { roundCompassWidget } from "./lib/roundCompassWidget.mjs";
 import { roundCompass2Widget } from "./lib/roundCompass2Widget.mjs";
 import { svgCompassWidget } from "./lib/svgCompassWidget.mjs";
+import { laylinesOverlay } from "./lib/laylinesOverlay.mjs";
 
 export default async (api) => {
   log("start", api, api.getAvNavVersion());
@@ -21,8 +21,8 @@ export default async (api) => {
     () => laylineWidget(api),
     () => historyPlotWidget(historyData),
     () => sailInstrumentWidget(),
-    () => sailInstrumentOverlayWidget(),
-    () => layLinesOverlayWidget(api),
+    () => sailInstrumentOverlay(),
+    () => laylinesOverlay(api),
     () => fuelGaugeWidget(),
     () => linearCompassWidget(),
     () => roundCompassWidget(),
