@@ -1,6 +1,6 @@
 [project]
 name = "avnav-sail-instrument"
-version = "0.2.0"
+version = "0.3.0"
 description = "sailing widgets and data computations plugin for avnav"
 readme = "README.md"
 requires-python = ">=3.11"
