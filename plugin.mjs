@@ -1,9 +1,9 @@
 import { log } from "./lib/utils.mjs";
-import { omniwidgetFactory } from "./lib/omniwidget.mjs";
+import { omniWidget } from "./lib/omniWidget.mjs";
 import { formatFloat, formatFloatStr } from "./lib/formatter.mjs";
 import { historyStore } from "./lib/history.mjs";
-import { laylineWidget } from "./lib/laylineWidget.mjs";
-import { historyPlotWidget } from "./lib/historyPlotWidget.mjs";
+import { laylinesWidget } from "./lib/laylinesWidget.mjs";
+import { historyPlotWidget } from "./lib/historyWidget.mjs";
 import { sailInstrumentWidget } from "./lib/sailInstrumentWidget.mjs";
 import { sailInstrumentOverlay } from "./lib/sailInstrumentOverlay.mjs";
 import { fuelGaugeWidget } from "./lib/fuelGaugeWidget.mjs";
@@ -18,7 +18,7 @@ export default async (api) => {
 
   const historyData = historyStore(api);
   const widgetFactories = [
-    () => laylineWidget(api),
+    () => laylinesWidget(api),
     () => historyPlotWidget(historyData),
     () => sailInstrumentWidget(),
     () => sailInstrumentOverlay(),
@@ -28,7 +28,7 @@ export default async (api) => {
     () => roundCompassWidget(),
     () => roundCompass2Widget(),
     () => svgCompassWidget(),
-    () => omniwidgetFactory(),
+    () => omniWidget(),
   ];
 
   api.registerFormatter("0floatstr", formatFloatStr);
