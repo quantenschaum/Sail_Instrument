@@ -6,7 +6,6 @@ import { laylinesWidget } from "./lib/laylinesWidget.mjs";
 import { historyPlotWidget } from "./lib/historyWidget.mjs";
 import { sailInstrumentWidget } from "./lib/sailInstrumentWidget.mjs";
 import { sailInstrumentOverlay } from "./lib/sailInstrumentOverlay.mjs";
-import { fuelGaugeWidget } from "./lib/fuelGaugeWidget.mjs";
 import { linearCompassWidget } from "./lib/linearCompassWidget.mjs";
 import { roundCompassWidget } from "./lib/roundCompassWidget.mjs";
 import { roundCompass2Widget } from "./lib/roundCompass2Widget.mjs";
@@ -23,7 +22,6 @@ export default async (api) => {
     () => sailInstrumentWidget(),
     () => sailInstrumentOverlay(),
     () => laylinesOverlay(api),
-    () => fuelGaugeWidget(),
     () => linearCompassWidget(),
     () => roundCompassWidget(),
     () => roundCompass2Widget(),
