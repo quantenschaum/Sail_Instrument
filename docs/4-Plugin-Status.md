@@ -1,16 +1,17 @@
-You can check the plugin-status going to to the PluginHandler-Section of the [Server/Status-Page](https://www.wellenvogel.net/software/avnav/docs/userdoc/statuspage.html?lang=en).
-You will find an information similar to:  
+# Plugin status
 
-system-Sail_Instrument
-present:['AWA', 'AWS', 'COG', 'HDM', 'HDT', 'LAT', 'LON', 'SOG', 'STW', 'VAR'] --> calculated:['AWAF', 'AWD', 'AWDF', 'AWSF', 'CRS', 'DEV', 'DFT', 'DFTF', 'GWA', 'GWD', 'GWS', 'HDC', 'HEL', 'LAY', 'LEE', 'LEF', 'POLAR', 'SET', 'SETF', 'TWA', 'TWAF', 'TWD', 'TWDF', 'TWDMAX', 'TWDMIN', 'TWS', 'TWSF', 'VMCA', 'VMCB', 'VMG', 'VPOL'] sending:['$CAHDG', '$CAMWD', '$CAMWV', '$CAVDR'], leeway estimation, laylines from table, VPOL, VMC
+Open AvNav's [Status page](https://www.wellenvogel.net/software/avnav/docs/userdoc/statuspage.html?lang=en) and find the Sail Instrument entry in the PluginHandler section.
 
-> present[...]:      already available signals
+During normal operation, the plugin updates a status named `NMEA` once per calculation cycle. Its text has this form:
 
-> calculated[...]:   calculated signals
+```text
+input:<quantities> output:<quantities> NMEA:<sentence types> history:<count> <messages>
+```
 
-> sending[...]:      sent NMEA-sentences
+- `input` lists the input quantities available for that cycle.
+- `output` lists quantities computed during that cycle; values already available as inputs are not repeated in this list.
+- `NMEA` lists sentence types emitted during that cycle. It is empty when NMEA output is disabled, filtered out, or no eligible sentence can be produced.
+- `history` is the number of samples currently held in the plugin's in-memory history. Samples require `gps.time`; they are limited by `hist_max_age` and are not persisted across a plugin restart.
+- The trailing messages explain calculation choices or missing optional inputs. Examples include `fallback HDT=COG`, `fallback STW=SOG`, `variation from WMM`, `no TWS`, `laylines from table`, `laylines from polar`, `laylines over ground`, and `numpy/scipy not available`.
 
- and some additional informations about calculation details.
-
-(for the abbreviations take a look at the table in [Calculated-Data](https://github.com/kdschmidt1/Sail_Instrument/wiki/2.-Calculated-Data) ).
-
+The plugin also reports `STARTED` while starting and `ERROR` when a calculation cycle raises an exception. Check AvNav's server log for the associated error details. Status values and messages depend on the available inputs and configuration, so a fixed list of quantities should not be expected for every installation.

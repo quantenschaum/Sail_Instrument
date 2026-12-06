@@ -1,88 +1,83 @@
-# The Server-Part
+# Configuration and widgets
 
-Going to the [Server/Status-Page](https://www.wellenvogel.net/software/avnav/docs/userdoc/statuspage.html?lang=en) in the PluginHandler Section you will find the SailInstrument plugin in the PluginHandler-Section with the following configuration options for the server part:
+## Server settings
 
-- `period` - computation interval (s)
-- `smoothing_factor` - factor within (0,1] for [exponential smoothing](https://en.wikipedia.org/wiki/Exponential_smoothing) (filtering) of wind and tide, 1 = no smoothing, filtered data as suffix `F`
-- `minmax_samples` - number of samples used for calculating min/max TWD
-- `allow_fallback` - allow fallback to use HDT=COG and/or STW=SOG if former are not available
-- `calc_vmc` - perform calculation of optimal TWA for maximum VMC (see below)
-- `laylines_polar` - calculate laylines from speed matrix, not from beat/run angle in polar data`
-- `laylines_current` - correct laylines in chart overlay for current (if SET/DFT and polar data are available)
-- `laylines_leeway` - correct laylines in chart overlay for this leeway (upwind,downwind)
-- `show_polar` - compute and display normalized polar diagram in the widget
-- `tack_angle` - tack angle [0,180) used for laylines, if >0 this fixed angle is used instead the one from the polar data
-- `gybe_angle` - gybe angle [0,180) used for laylines, if >0 this fixed angle is used instead the one from the polar data
-- `ground_wind` - manually entered ground wind as `direction,speed`, used to calculate true and apparent wind if no other wind data is present (for simulation)
-- `lee_factor` - leeway factor, if >0 leeway angle is estimated, see below
-- `polar_factor` - correction factor multiplied to polar speed
-- `wmm_file` - file with WMM-coefficents for magnetic deviation
-- `wmm_period` - period (s) to recompute magnetic variation
-- `depth_transducer` - depth of transducer (m) (negative=disabled)
-- `draught` - draught (m) (negative=disabled)
-- `nmea_write` - write NMEA sentences (sent to outputs and parsed by AvNav)
-- `nmea_filter` - filter for NMEA sentences to be sent
-- `nmea_priority` - NMEA source priority
-- `nmea_id` - NMEA talker ID for emitted sentences
-- `nmea_decode` - decode own NMEA sentences
+Configure the plugin on AvNav's [Status page](https://www.wellenvogel.net/software/avnav/docs/userdoc/statuspage.html?lang=en), in the PluginHandler section. Settings take effect as the plugin applies its configuration.
 
-If you are only interested in the calculations (or use the plugin as a replacement for the [more_nmea plugin](https://github.com/kdschmidt1/avnav-more-nmea-plugin) ) you can finish the configuration here.
+### Calculation and history
 
-## Filter for NMEA-sentences
-You can explicitly declare which records to be sent by using the nmea_filter-Parameter (i.e. `$HDT,$MWV` to transmit only these two).
-If the "nmea_filter" is empty, all records are transmitted.  
-You can avoid to transmit a specific record by adding its name as inverse (i.e. `^$HDT`) to the "nmea_filter".   
-***
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `period` | `1` | Calculation interval in seconds. |
+| `smoothing_aw` | `15` | Exponential smoothing time in seconds for apparent wind. |
+| `smoothing_tw` | `300` | Smoothing time for true wind. |
+| `smoothing_sd` | `600` | Smoothing time for current set and drift. |
+| `smoothing_cog` | `10` | Smoothing time for COG and SOG. |
+| `smoothing_ctw` | `10` | Smoothing time for CTW and STW. |
+| `smoothing_hdt` | `5` | Smoothing time for HDT and STW. |
+| `hist_max_age` | `3600` | Maximum age of the in-memory history in seconds. Set to `0` to disable history. |
+| `allow_fallback` | `True` | Use COG as HDT and SOG as STW when the corresponding inputs are unavailable. |
+| `vmin` | `0.2` | Minimum speed threshold used for displaying the COG marker and current vector. |
 
+The smoothing values are time constants, not a shared 0-to-1 smoothing factor. The plugin smooths direction and speed together as a vector. The code describes `vmin` as knots, but the comparison is performed directly against the AvNav `SOG` value; no conversion is applied.
 
-# The Viewer
+### Wind, leeway, and laylines
 
-## Widgets
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `ground_wind` | empty | Optional ground wind as `direction,speed` (direction in degrees, speed in knots). Used only when no apparent- or true-wind input is available. |
+| `lee_factor` | `10` | Boat-specific leeway factor. Leeway is estimated from measured heel and STW when available; it is not inferred from a heel polar. |
+| `tack_angle` | `0` | Fixed tack angle in degrees. A value greater than zero replaces the polar-derived upwind angle. |
+| `gybe_angle` | `0` | Fixed gybe angle in degrees. A value greater than zero replaces the polar-derived downwind angle. |
+| `polar_file` | `polar.json` | Polar filename in AvNav's `user/viewer` data directory. |
+| `polar_factor` | `1` | Multiplier applied to the computed `VPOL` value. |
+| `laylines_polar` | `False` | Derive layline angles from the speed matrix instead of the `beat_angle` / `run_angle` tables. The speed matrix is also used when the applicable angle table is missing. |
+| `laylines_current` | `False` | Correct laylines for current when filtered set and drift are available. |
+| `laylines_leeway` | `0,0` | Assumed upwind and downwind leeway corrections in degrees, entered as `upwind,downwind`. |
+| `calc_vmc` | `False` | Optimize the VMC courses from the polar when a waypoint bearing is available. |
+| `show_polar` | `True` | Publish a normalized polar diagram for the current wind speed. |
 
-These widgets are installed and configured with the [Layout-Editor](https://www.wellenvogel.net/software/avnav/docs/hints/layouts.html?lang=en#h2:LayoutEditor)
+The default polar file is copied from the plugin into `user/viewer` on first use if it is missing. Its `TWS` axis and speed values are in knots; `TWA` and the beat/run angles are in degrees. The speed matrix is named `STW`. If you have no polar data, fixed tack and gybe angles can still provide layline angles, but polar speed and VMC calculations need polar data.
 
-### Sail Instrument Widget
+### Magnetic variation and depth
 
-![SailInstrument](Images/widget.png)
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `wmm_file` | `WMM2025.COF` | Coefficient file used by the World Magnetic Model when AvNav does not provide magnetic variation. |
+| `wmm_period` | `600` | Minimum interval in seconds between magnetic-variation recalculations. |
+| `depth_transducer` | `-1` | Transducer depth below the water surface in metres; a negative value disables the calculation. |
+| `draught` | `-1` | Draught in metres; a negative value disables the calculation. |
 
-The widget shows apparent (A) and true (T) wind directions as triangles on the outer ring. Current HDT is displayed in the box on the top, COG is shown by the orange hour glass shaped marker. The BRG to the waypoint is shown by the yellow circle. If there is current, it is displayed as teal coloured triangle inside the inner ring. Laylines with range of the wind shifts are displayed as red/green dashed lines, a blue line shows the course for optimal VMC. The wind speed polar for current TWS is displayed around the center. 
+The WMM file is in the plugin's `lib` directory. Magnetic variation is calculated only when variation is not already available and latitude and longitude are present.
 
-In the four corners are values of
+### NMEA output
 
-- AWS current apparent wind speed
-- TWS average true wind speed
-- VMC/VMG current velocity made good on course/to windward
-- STW/SOG current water/ground speed
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `nmea_write` | `False` | Enable output of supported sentences. |
+| `nmea_filter` | empty | Optional allow/deny filter for sentence identifiers. Empty means all generated sentence types are allowed. |
+| `nmea_priority` | `10` | Source priority passed to AvNav for emitted sentences. |
+| `nmea_id` | `SI` | Two-character NMEA talker ID. |
+| `nmea_decode` | `True` | Allow AvNav to decode the plugin's emitted sentences back into standard data paths. |
 
-### Wind Plot Widget
+See [Calculated data and NMEA output](3-Calculated-Data.md#nmea-output) for the sentence list and filter syntax.
 
-![WindPlot in AvNav](Images/windplot.png)
+## Viewer widgets and overlays
 
-The wind plot show the history of TWD of the last couple of minutes, newest data is on top. One graph shows the history of raw values, coloured red/green to indicate port/starboard tack. The dashed line is the history of the smoothed data. 
+Add these through AvNav's [Layout Editor](https://www.wellenvogel.net/software/avnav/docs/hints/layouts.html?lang=en#h2:LayoutEditor):
 
-The tack plot shows the history of TWA, Here the colour code indicates TWA.
+- **SailInstrument** — sailing display with wind, heading/course, current, laylines, and polar information.
+- **SailInstrumentOverlay** — map overlay that places the sailing display at the boat position.
+- **LayLinesOverlay** — map overlay for laylines at the boat and/or waypoint; its layout parameters control opacity, length, overlap, and which end points are shown.
+- **time/distance to WP** — shows distance or time for the current tack, opposite tack, or total route. When layline intersections are available it estimates the legs along those laylines; otherwise it uses direct waypoint distance and VMC.
+- **WindPlot** — plots recent wind, course, speed, current, heel, or depth data when available. Its history and range can be set in the layout.
+- **0LinearCompass**, **0RoundCompass**, **0RoundCompass2**, and **0SVGCompass** — compass display variants.
+- **0Widget** — general value display with numeric, time, and position formats, optional thresholds, and a color bar.
 
-- blue - beating <70°
-- cyan - beam reach <130°
-- yellow - broad reach/run >130°
+The plugin does not provide a fuel-gauge widget.
 
-The history (height) and range (width) can be configured, as well as the displayed value (TWS can be displayed as well). 
+![Sail Instrument widget](../sailinstrument.png)
 
-### LayLines
+![Wind Plot widget](../windplot.png)
 
-There are two types of laylines.
-
-- Laylines (dotted) in the instrument widget are symmetric around and relative to true wind.
-- Laylines (dashed) in the chart overlay are corrected for leeway and current (depending on the plugin config options `laylines_current` and `laylines_leeway`).
-
-The laylines in the chart overlay show the predicted ground track (if `laylines_current` is enabled), whereas the laylines in the instrument widget show the optimal TWA. The intersection points of the overlaid laylines indicate the recommended point where to tack including the effect of current.
-
-You configure the overlaid laylines to be shown on the waypoint and/or the boat, limit their length, and allow overlap on the intersections points.
-
-![LayLines](Images/laylines.png)
-
-### Time and Distance
-
-The *time/distance to WP* widget allows to display the distance to the next waypoint DTW and estimated time TTW. If the WP is in the upwind or downwind sector between the laylines, time and distance are computed along the (dashed) laylines using current speed for the current tack and the estimated polar speed for the opposite tack. Otherwise, direct distance and VMC are used to estimate the time.
-
-You can configure the widget to show `time` or `distance` for the `current` or `opposite` tack or the `total` of both.
+![Laylines map overlay](../overlay.png)

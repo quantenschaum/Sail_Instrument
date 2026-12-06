@@ -1,13 +1,12 @@
-# Sail_Instrument Manual
+# Sail Instrument Manual
 
-1. [Installation](1-Installation.md)
-1. [Configuration](2-Configuration.md)
-1. [Calculated Data](3-Calculated-Data.md)
-1. [Status Messages](4-Plugin-Status.md)
+- [Installation](1-Installation.md)
+- [Configuration and widgets](2-Configuration.md)
+- [Calculated data and NMEA output](3-Calculated-Data.md)
+- [Plugin status](4-Plugin-Status.md)
 
-This project provides a plugin for [AvNav](https://www.wellenvogel.net/software/avnav/docs/beschreibung.html?lang=en) with basically two functionalities:
+The Sail Instrument plugin for [AvNav](https://www.wellenvogel.net/software/avnav/docs/beschreibung.html?lang=en) derives sailing values from available AvNav navigation data. It publishes them under `gps.sail_instrument.*` and can optionally emit NMEA sentences. It also registers sailing instruments, map overlays, compass widgets, a history plot, and a formatted-value widget.
 
-1. [Calculation](3-Calculated-Data.md) of derived data from sensor signals (and can therefore replace the [more_nmea plugin](https://github.com/kdschmidt1/avnav-more-nmea-plugin) ).
-2. [Instrument Display](2-Configuration.md#sail_instrument_overlay) showing the major information for sailors.
+The plugin calculates values when the needed inputs are available; it is not a general replacement for every function of the separate [more_nmea plugin](https://github.com/kdschmidt1/avnav-more-nmea-plugin).
 
-![sail_instrument in AvNav](Images/nav-both.png)
+![Sail Instrument widget](../sailinstrument.png)

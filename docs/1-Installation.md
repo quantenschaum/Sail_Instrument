@@ -1,31 +1,14 @@
 ## Installation
 
-## Using the AvNav Updater:
+Install the plugin as an AvNav user plugin from its ZIP file:
 
-The plugin is included in the AvNav repositories
+1. Download the plugin ZIP from the [Sail Instrument releases](https://github.com/kdschmidt1/Sail_Instrument/releases). The ZIP must contain exactly one top-level folder with the plugin files inside it.
+2. In AvNav, open the **Plugins** page and use **Upload** to select the ZIP. AvNav installs it as a user plugin.
 
-## Using the Debian-Package:
+No Debian package or `apt` installation is required. For development, the repository makefile builds `sailinstrument.zip` with `make sailinstrument.zip`; upload that ZIP the same way.
 
-Download the package provided in the releases section [Sail_Instrument](https://github.com/kdschmidt1/Sail_Instrument/releases) or build your own package using `buildPackage.sh` (requires a linux machine with docker installed). Install the package with the command 
+### Polar File
 
- ```
-sudo apt install /path/to/avnav-sailinstrument-plugin_xxxx.deb
- ```
-this will include the `numpy` and `scipy` package and delete a previously installed avnav-more-nmea plugin
-
-## Manually
-
-Download the Sail_Instrument repository as a zip and unzip the `Sail_Instrument`-Folder into the directory `/home/pi/avnav/data/plugins/Sail_Instrument`.
-If the directory does not exist just create it. On a standard Linux system (not raspberry pi) the directory will be `/home/(user)/avnav/plugins/Sail_Instrument`.
-
-If not already present, you have additionally to install the `numpy` and `scipy` packages with:
-
- ```
-  sudo apt-get install python3-scipy python3-numpy
- ```
-
-### Polar Files
-The plugin is copying the files `polar.json` and `heel.json` to the user/viewer-section of your data-directory (normally `/home/pi/avnav/user/viewer/`) with the first run.
-After this you can download/upload/delete/edit/view the files using the [The Files/Download Page](https://www.wellenvogel.net/software/avnav/docs/userdoc/downloadpage.html?lang=en) page, selecting the [User Files Section](https://www.wellenvogel.net/software/avnav/docs/userdoc/downloadpage.html?lang=en#h3:UserFiles) where you will find the files.
+On first use, the plugin copies `polar.json` to `user/viewer` in AvNav's data directory if the file is missing. You can then manage it through AvNav's [Files/Download page](https://www.wellenvogel.net/software/avnav/docs/userdoc/downloadpage.html?lang=en), in the [User Files section](https://www.wellenvogel.net/software/avnav/docs/userdoc/downloadpage.html?lang=en#h3:UserFiles).
 
 
