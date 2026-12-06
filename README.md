@@ -2,7 +2,7 @@
 
 The Sail Instrument plugin calculates sailing data from AvNav sensor inputs and provides instrument widgets and map overlays inspired by the [B&G SailSteer](https://www.bandg.com/de-de/blog/sailsteer-with-mark-chisnell/) display.
 
-![Sail Instrument widgets and map overlay](docs/Images/nav-both.png)
+![sailinstrument](sailinstrument.png)
 
 ## What it provides
 
@@ -27,9 +27,9 @@ Add and configure widgets through AvNav’s [Layout Editor](https://www.wellenvo
 - **Wind Plot** — plots recent wind and sailing data, including wind-direction and tack history.
 - **Compass, fuel gauge, and formatted-value widgets** — additional display options for dashboards and layouts.
 
-![Sail Instrument widget](docs/Images/widget.png)
-
-![Wind history plot](docs/Images/windplot.png)
+![overlay](overlay.png)
+![windplot](windplot.png)
+![compass](compass.png)
 
 ## Install
 
