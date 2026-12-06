@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: ts=2 sw=2 et ai
 ###############################################################################
 # Copyright (c) 2024 KD Schmidt kdschmidt@bluewin.ch
@@ -23,77 +22,70 @@
 #
 #  parts from this software (geomag) are taken from https://github.com/cmweiss/geomag
 ###############################################################################
+import importlib
 import json
 import os
 import shutil
 import sys
 import traceback
+from builtins import print as builtin_print
 from datetime import datetime
 from math import copysign, cos, degrees, expm1, isfinite, radians, sqrt
 from time import monotonic, sleep
-
-from matplotlib.pyplot import hist
+from typing import Any
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from course_data import CourseData, add_polar, to180, to360, toCart, toPol
+from course_data import CourseData, add_polar, to180, to360, toCart, toPol  # noqa: E402, RUF100
 
+rich_print: Any
 try:
-    from rich import print
-except:
-    pass
+    from rich import print as rich_print
+except ImportError:
+    rich_print = builtin_print
 
 DEV = os.getenv("DEV", "").lower() in {"1", "true", "on", "yes"}
-log = print if DEV else lambda *a: None
+log = rich_print if DEV else lambda *a: None
 
 
 def exception(e):
     log(e, traceback.format_exc())
-    raise
+    raise e
 
 
-hasnumpy = False
+numpy: Any = None
+try:
+    numpy = importlib.import_module("numpy")
+except ImportError:
+    numpy = None
+
+scipy: Any = None
+try:
+    scipy = importlib.import_module("scipy")
+    importlib.import_module("scipy.interpolate")
+    importlib.import_module("scipy.optimize")
+except ImportError:
+    scipy = None
+
+hasnumpy = numpy is not None and scipy is not None
 
 try:
-    import numpy
-    import scipy.interpolate
-    import scipy.optimize
-
-    hasnumpy = True
-except:
-    pass
-
-try:
-    import numpy
-    import scipy.interpolate
-    import scipy.optimize
-
-    hasnumpy = True
-except:
-    pass
-
-try:
-    from avnav_nmea import NMEAParser
     from avnav_worker import AVNWorker
     from avnrouter import AVNRouter
-except:
-    pass
-
-hasgeomag = False
+except ImportError:
+    AVNWorker = None
+    AVNRouter = None
 
 # https://www.ncei.noaa.gov/products/world-magnetic-model
+geomag: Any = None
 try:
-    import geomag
-
-    hasgeomag = True
-except:
+    geomag = importlib.import_module("geomag")
+except ImportError:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lib"))
     try:
-        sys.path.insert(0, os.path.dirname(__file__) + "/lib")
-        import geomag
-
-        hasgeomag = True
-    except:
-        pass
+        geomag = importlib.import_module("geomag")
+    except ImportError:
+        geomag = None
 
 __version__ = "dev"
 SOURCE = "Sail_Instrument"
@@ -378,8 +370,8 @@ CONFIG = [
 ]
 
 
-def slist(l):
-    return ",".join(map(str, sorted(l)))
+def slist(values):
+    return ",".join(map(str, sorted(values)))
 
 
 class NMEAfilter:
@@ -413,7 +405,7 @@ class NMEAfilter:
         return list(filter(self, sentences))
 
 
-class Plugin(object):
+class Plugin:
     @classmethod
     def pluginInfo(cls):
         return {
@@ -490,7 +482,6 @@ class Plugin(object):
             v = self.getConfigValue(cf.get("name"))
             d.update({cf.get("name"): v})
         self.api.saveConfigValues(d)
-        return
 
     def changeConfig(self, newValues):
         self.api.saveConfigValues(newValues)
@@ -515,7 +506,7 @@ class Plugin(object):
 
         try:
             self.polar = Polar(self.get_file(config[POLAR_FILE]))
-        except:
+        except (OSError, ValueError):
             self.polar = None
 
         self.variation_model = None
@@ -547,8 +538,7 @@ class Plugin(object):
                         os.path.dirname(__file__) + "/lib", filename
                     )
                 self.variation_model = geomag.GeoMag(filename)
-            except Exception as x:
-                # self.api.log(f"WMM error {x}")
+            except (OSError, ValueError, IndexError, AssertionError, AttributeError) as x:
                 self.msgs.append(f"WMM error {x}")
                 return
         if (
@@ -622,7 +612,7 @@ class Plugin(object):
         while not self.api.shouldStopMainThread():
             try:
                 self.loop()
-            except Exception as x:
+            except Exception as x:  # noqa: BLE001 - report and re-raise any worker-cycle failure
                 self.api.error(f"{x}")
                 self.api.setStatus("ERROR", f"{x} ")
                 exception(x)
@@ -631,7 +621,6 @@ class Plugin(object):
     def loop(self):
         self.read_config()
         self.api.setStatus("STARTED", "starting")
-        d = CourseData()
         nmea_filter = NMEAfilter(self.config[NMEA_FILTER])
         self.history = []
         while not self.api.shouldStopMainThread():
@@ -644,7 +633,7 @@ class Plugin(object):
             )
             if data["TME"]:
                 data["TME"] = datetime.fromisoformat(data["TME"]).timestamp()
-            present = {k for k in data.keys() if data[k] is not None}
+            present = {k for k in data if data[k] is not None}
 
             data["LEF"] = self.config[LEEWAY_FACTOR] / KNOTS**2
 
@@ -713,7 +702,7 @@ class Plugin(object):
 
             self.laylines(data)
 
-            calculated = {k for k in data.keys() if data[k] is not None}
+            calculated = {k for k in data.keys() if data[k] is not None}  # noqa: SIM118
             calculated -= present
 
             data.VMIN = self.config[VMIN]
@@ -722,20 +711,28 @@ class Plugin(object):
 
             self.add2history(data)
 
-            for k in data.keys():
+            for k in data.keys():  # noqa: SIM118 - CourseData iterates over key/value pairs
                 # log(f"{k:4} {data[k]:8.3f}")
                 self.writeValue(data, k, PATH_PREFIX + k)
 
             sending = set()
             nmea_write = self.config[WRITE]
             nmea_priority = self.config[PRIORITY]
-            ID = self.config[TALKER_ID]  # noqa: F841
+            talker_id = self.config[TALKER_ID]
             if nmea_write:
                 for f, s in NMEA_SENTENCES.items():
                     if any(k in calculated for k in f.split(",")) and data.has(
                         *f.split(",")
                     ):
-                        s = eval(f'f"{s}"')
+                        s = eval(
+                            f'f"{s}"',
+                            {
+                                "ID": talker_id,
+                                "data": data,
+                                "KNOTS": KNOTS,
+                                "to360": to360,
+                            },
+                        )
                         if nmea_filter(s):
                             # log(">", s)
                             self.api.addNMEA(
@@ -851,12 +848,14 @@ class Plugin(object):
                     data.VMCB = self.polar.vmc_angle(twd, tws, brg, -1)
                 self.msgs.append("VMC angles")
 
-        except Exception as x:
+        except Exception as x:  # noqa: BLE001 - isolate invalid optional polar calculations
             self.api.error(f"laylines error: {x}")
             self.msgs.append(f"laylines error: {x}")
 
 
 def bearing_to_waypoint():
+    if AVNWorker is None or AVNRouter is None:
+        return
     try:
         router = AVNWorker.findHandlerByName(AVNRouter.getConfigName())
         if router is None:
@@ -865,7 +864,7 @@ def bearing_to_waypoint():
         if wpData is None or not wpData.validData:
             return
         return wpData.dstBearing
-    except Exception as x:
+    except Exception as x:  # noqa: BLE001 - waypoint data is optional and router-dependent
         log(x)
         return
 
@@ -896,7 +895,7 @@ class Polar:
             try:
                 interp2d = scipy.interpolate.RectBivariateSpline
                 kw = {"kx": 1, "ky": min(1, len(self.data["TWS"]) - 1)}
-            except:
+            except AttributeError:
                 interp2d = scipy.interpolate.interp2d
                 kw = {}
             self.spl = interp2d(
