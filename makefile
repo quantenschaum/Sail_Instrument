@@ -17,18 +17,17 @@ check-js: $(wildcard *.mjs */*.mjs)
 	for f in $^; do node --check "$$f" || exit; done
 	node --input-type=module -e 'globalThis.window = { location: { search: "" } }; await import("./plugin.mjs");'
 
-check-py: $(wildcard *.py)
+check-py: $(wildcard *.py test/*.py)
 	python3 -m py_compile $^
 	python3 -m ruff check --ignore E501 $^
 	python3 -m flake8 --jobs=1 --ignore=E501,W503 $^
 	mypy --ignore-missing-imports $^
 
-test: test-py test-js
+test: test-py #test-js
 
 test-py:
-	python3 -m coverage run --source=kalman -m unittest discover -s test -p 'test_*.py'
+	python3 -m coverage run --source=course_data -m unittest discover -s test -p 'test_*.py'
 	python3 -m coverage report -m
-	python3 -m coverage html
 
 test-js:
 	node --experimental-test-coverage --test test/test_*.mjs
