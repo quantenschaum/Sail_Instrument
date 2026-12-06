@@ -25,7 +25,8 @@ Add and configure widgets through AvNav’s [Layout Editor](https://www.wellenvo
 - **LayLines overlay** — draws predicted laylines from the boat and/or waypoint.
 - **Time/distance to waypoint** — shows estimated time or distance, for the current tack, opposite tack, or both.
 - **Wind Plot** — plots recent wind and sailing data, including wind-direction and tack history.
-- **Compass, fuel gauge, and formatted-value widgets** — additional display options for dashboards and layouts.
+- **Compass widgets** — linear, round, and SVG compass displays.
+- **Formatted-value widget** — displays AvNav values with configurable formatting. The plugin no longer includes a fuel gauge.
 
 ![overlay](overlay.png)
 ![windplot](windplot.png)
@@ -33,7 +34,7 @@ Add and configure widgets through AvNav’s [Layout Editor](https://www.wellenvo
 
 ## Install
 
-Install through the AvNav Updater when available, or use a package or manual installation. See the [installation guide](docs/1-Installation.md) for the supported methods and requirements.
+Install the plugin ZIP from AvNav’s **Plugins** page using **Upload**. The ZIP must contain one top-level plugin folder; no Debian package or `apt` installation is needed. See the [installation guide](docs/1-Installation.md) for details.
 
 ## Configure
 
