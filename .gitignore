@@ -1,4 +1,2 @@
-*.avh
-*.deb
-*.pyc
-.ipynb_checkpoints/
+*.zip
+*/
