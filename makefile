@@ -1,18 +1,19 @@
 SHELL=/bin/bash
 VERSION=$(shell grep version pyproject.toml | cut -d' ' -f3)
+NAME=$(shell grep name pyproject.toml | cut -d' ' -f3)
 
-build: sailinstrument
+build: $(NAME)
 	rm -f $<-$(VERSION).zip
 	zip -r $<-$(VERSION).zip $<
 
-sailinstrument: pyproject.toml $(wildcard plugin.* *.py *.*js *.css *.json *.svg *.md icons/* lib/*)
+$(NAME): $(wildcard plugin.* lib/*)
 	rm -rf $@
 	rsync -hrtl ./* $@ --exclude __*
 	sed -i "s/^__version__.*/__version__ = \"$(VERSION)\"/" $@/plugin.py
 	sed -i "s/\(.*\"version\":\).*\"/\1 \"$(VERSION)\"/" $@/plugin.json
 
 clean:
-	rm -rf *.zip sailinstrument __pycache__
+	rm -rf *.zip $(NAME) __* .*_cache
 
 check: check-js check-py
 

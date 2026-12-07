@@ -1,5 +1,5 @@
 [project]
-name = "avnav-sail-instrument"
+name = "sailinstrument"
 version = "0.3.0"
 description = "sailing widgets and data computations plugin for avnav"
 readme = "README.md"
