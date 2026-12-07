@@ -1,17 +1,18 @@
 SHELL=/bin/bash
 VERSION=$(shell grep version pyproject.toml | cut -d' ' -f3)
 
-sailinstrument.zip: sailinstrument
-	rm -f $@
-	zip -r $@ $<
+build: sailinstrument
+	rm -f $<-$(VERSION).zip
+	zip -r $<-$(VERSION).zip $<
 
 sailinstrument: pyproject.toml $(wildcard plugin.* *.py *.*js *.css *.json *.svg *.md icons/* lib/*)
 	rm -rf $@
-	mkdir -p $@
-	cp -rv * $@ || true
-	rm -rf $@/__* $@/*/__*
+	rsync -hrtl ./* $@ --exclude __*
 	sed -i "s/^__version__.*/__version__ = \"$(VERSION)\"/" $@/plugin.py
 	sed -i "s/\(.*\"version\":\).*\"/\1 \"$(VERSION)\"/" $@/plugin.json
+
+clean:
+	rm -rf *.zip sailinstrument __pycache__
 
 check: check-js check-py
 
@@ -34,6 +35,3 @@ test-py:
 
 test-js:
 	node --experimental-test-coverage --test test/test_*.mjs
-
-clean:
-	rm -rf sailinstrument*.zip sailinstrument __pycache__

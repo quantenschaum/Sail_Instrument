@@ -1,27 +1,3 @@
-# vim: ts=2 sw=2 et ai
-###############################################################################
-# Copyright (c) 2024 KD Schmidt kdschmidt@bluewin.ch
-#
-#  Permission is hereby granted, free of charge, to any person obtaining a
-#  copy of this software and associated documentation files (the "Software"),
-#  to deal in the Software without restriction, including without limitation
-#  the rights to use, copy, modify, merge, publish, distribute, sublicense,
-#  and/or sell copies of the Software, and to permit persons to whom the
-#  Software is furnished to do so, subject to the following conditions:
-#
-#  The above copyright notice and this permission notice shall be included
-#  in all copies or substantial portions of the Software.
-#
-#  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-#  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-#  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-#  THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-#  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-#  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-#  DEALINGS IN THE SOFTWARE.
-#
-#  parts from this software (geomag) are taken from https://github.com/cmweiss/geomag
-###############################################################################
 import importlib
 import json
 import os
@@ -33,6 +9,8 @@ from datetime import datetime
 from math import copysign, cos, degrees, expm1, isfinite, radians, sqrt
 from time import monotonic, sleep
 from typing import Any
+
+__version__ = "dev"
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -87,7 +65,6 @@ except ImportError:
     except ImportError:
         geomag = None
 
-__version__ = "dev"
 SOURCE = "Sail_Instrument"
 KNOTS = 1.94384  # knots per m/s
 MPS = 1 / KNOTS
@@ -538,7 +515,13 @@ class Plugin:
                         os.path.dirname(__file__) + "/lib", filename
                     )
                 self.variation_model = geomag.GeoMag(filename)
-            except (OSError, ValueError, IndexError, AssertionError, AttributeError) as x:
+            except (
+                OSError,
+                ValueError,
+                IndexError,
+                AssertionError,
+                AttributeError,
+            ) as x:
                 self.msgs.append(f"WMM error {x}")
                 return
         if (
